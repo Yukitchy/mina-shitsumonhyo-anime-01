@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FBF6F5"><title>Your anime tour, made for you | Yuuki</title>
+<meta name="description" content="Ten quick questions so Yuuki can plan a private anime tour in Tokyo just for you.">
+<meta property="og:type" content="website"><meta property="og:title" content="Your anime tour, made for you">
+<meta property="og:description" content="Ten quick questions. Most are one tap. Yuuki builds your tour from your answers.">
+<meta property="og:url" content="https://yukitchy.github.io/mina-shitsumonhyo-anime-01/app/">
+<meta property="og:image" content="https://yukitchy.github.io/mina-shitsumonhyo-anime-01/app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../shared.css"><link rel="stylesheet" href="../v2/walk.css"><script src="../shared.js"></script><script src="app.js"></script>
+<style>
+.app{transition:background .7s var(--ease)}
+.seg{gap:0;height:4px;border-radius:2px;overflow:hidden;background:#33272B14}.seg i{height:4px;border-radius:0;background:none}
+.step{padding:40px 24px 24px}
+.step.in-r{transform:translateY(70px)}.step.out-l{transform:translateY(-70px)}.step.in-l{transform:translateY(-70px)}.step.out-r{transform:translateY(70px)}
+.step .kick{display:none}
+.step h1{font-size:32px;line-height:1.12;margin-bottom:12px}
+.step h1 .num{display:inline-flex;align-items:center;gap:4px;font:600 15px/1 var(--f-b);color:var(--acc-ink);vertical-align:.5em;margin-right:8px}
+.w{display:inline-block;opacity:0;transform:translateY(.4em);animation:wd .5s var(--ease) forwards}@keyframes wd{to{opacity:1;transform:none}}
+.step .hint{opacity:0;animation:wd .5s var(--ease) .45s forwards}
+.chips,.cards,.tiles,.credit,.step .lbl,.step .field,.stepper,.range,.ends{opacity:0;animation:wd .5s var(--ease) .6s forwards}
+.chip{border-radius:10px;padding:0 14px 0 6px;background:#ffffffb3}
+.chip kbd,.card kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:6px;border:1.5px solid currentColor;font:600 12px/1 var(--f-b);opacity:.55}
+.chip[aria-pressed=true]::before{display:none}.chip[aria-pressed=true] kbd{opacity:1;background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.chip[aria-pressed=true]{animation:blinkSel .35s 2}@keyframes blinkSel{50%{opacity:.6}}
+.card{background:#ffffffb3}.card span{display:flex;gap:12px;align-items:flex-start}.card kbd{margin-top:2px;flex:0 0 auto}
+.card[aria-pressed=true] kbd{opacity:1;background:var(--ink);color:#fff;border-color:var(--ink)}
+.next{flex-direction:row;align-items:center;gap:14px}.next .btn{width:auto;padding:0 26px;min-height:50px;border-radius:12px}
+.next .btn:not(.ghost)::after{content:"✓";font-size:16px}.next .btn.ghost{order:2;width:auto}
+.hintkey{font-size:13px;color:var(--sub)}
+.slide h1{font-size:44px}.slide .art{display:flex;align-items:flex-end;gap:6px}
+.art i{display:block;width:18%;border-radius:8px 8px 0 0;background:var(--acc);animation:grow 1.4s var(--ease) both}
+@keyframes grow{from{height:0}}
+/* エリア: 写真タイル（写真＋エリア名＋一言）。文字は写真に載せない */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;text-align:left;border-radius:16px;overflow:hidden;background:#fff;border:2px solid transparent;box-shadow:0 1px 0 var(--line);transition:transform .25s var(--spring),border-color .2s,box-shadow .25s}
+.tile img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transition:filter .25s}
+.tile .tt{display:block;padding:10px 12px 12px}.tile b{display:block;font:700 18px/1.2 var(--f-d)}.tile small{display:block;color:var(--sub);font-size:13px;line-height:1.35;margin-top:2px}
+.tile u{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:#ffffffd9;border:2px solid #fff;text-decoration:none;transition:all .25s var(--spring)}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:0 10px 24px #33272B26;transform:scale(.98)}
+.tile[aria-pressed=true] u{background:var(--ink) no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23F2A091' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");border-color:var(--ink);transform:scale(1.12)}
+.tiles:has([aria-pressed=true]) .tile:not([aria-pressed=true]) img{filter:saturate(.55) brightness(1.04)}
+.tile.else{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;background:#ffffffb3}.tile.else .tt{padding:0}
+.tile.else .plus{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--acc2);font:600 24px/1 var(--f-b)}
+.tile.else u{position:static;margin-left:auto;flex:0 0 28px;border-color:var(--line)}
+.step .other{margin-top:10px;opacity:1;animation:none}.other[hidden]{display:none}
+.credit{margin:14px 0 0;font-size:12px;color:var(--sub);line-height:1.5}.credit a{color:inherit}
+.sendmsg{margin:0 24px;font-size:14px;color:var(--acc-ink);text-align:center}.sendmsg:empty{display:none}
+@media (min-width:600px){.step h1{font-size:36px}}
+</style></head><body><div class="app" id="app"></div>
+<script>
+// 章ごとに背景色が変わる（配色はサイトのクリーム/サーモン/ピーチの範囲）
+const BG = {who: '#FBF6F5', age: '#FBF6F5', areas: '#FCEDE8', titles: '#FBE6D6', chars: '#FBE6D6', things: '#FCEDE8', food: '#F9E1DA', pace: '#FBF6F5', merch: '#FBE6D6', contact: '#FCEDE8'};
+const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const bars = h => [60, 120, 90, 160, 200].map((x, n) => `<i style="height:${x * h}px;animation-delay:${n * .08}s;${n % 2 ? 'background:var(--acc2)' : ''}"></i>`).join('');
+const app = document.getElementById('app');
+W.run({
+  intro: [["Hi, I'm Yuuki.", 'One question at a time. Just you and your tour.', bars(.6)], ['Tap a letter.', 'Most answers are one tap. About 3 minutes.', bars(.8)], ['Then I build it.', 'A tour made only for you, in your inbox within 24 hours.', bars(1)]],
+  goLabel: 'Start', finishLabel: 'Submit',
+  onShow(n, el, s) {
+    app.style.background = BG[s.id];
+    const h = el.querySelector('h1'), words = h.textContent.split(' ');
+    h.innerHTML = `<span class="num">${n + 1}<svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>` + words.map((w, j) => `<span class="w" style="animation-delay:${j * .06}s">${w}</span>`).join(' ');
+    el.querySelectorAll('.chips,.cards').forEach(g => g.querySelectorAll('[data-v]').forEach((b, j) => b.insertAdjacentHTML('afterbegin', `<kbd>${L[j] || ''}</kbd>`)));
+  },
+  // 単一選択だけの画面は、答えた瞬間に次へ（Typeformの自動送り）
+  beforeNext(n, go) { n < W.S.length - 1 ? go() : send(W.A).then(go, () => { nx.disabled = false; nx.textContent = 'Try again'; msg.textContent = "Couldn't send. Check your connection and tap again."; }); },
+  onDone(A, root) { Q.finale(root, A); root.querySelector('.fin > .btn')?.remove(); Q.confetti(); },
+  onAnswer(k, v, on, s) {
+    if (s.id === 'age' && W.A.age && W.A.accessQ) setTimeout(() => W.S[W.i].id === 'age' && document.getElementById('nx').click(), 650);
+  },
+});
+// 送信: 既存の Googleフォーム「Akiba Tour Questionnaire」（回答は Animesensei シートへ）に入れる。フォームに無い問いはマストバイ欄の下にまとめて書く
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScm_VkR8xnl5CxdyTR0NYIED2mp-mLKmR5w8jNWIkxk82U8Uw/formResponse';
+let nx, msg;
+function payload(A) {
+  const f = new URLSearchParams(), add = (k, v) => v && f.append('entry.' + k, v), other = (k, list, map) => {
+    const rest = []; (list || []).forEach(v => map[v] ? add(k, map[v]) : rest.push(v));
+    if (rest.length) { add(k, '__other_option__'); add(k + '.other_option_response', rest.join(', ')); }
+  };
+  const [y, m, d] = A.date.split('-');
+  add(1591633300, A.name); add(1813997276, A.size >= 7 ? '7~' : String(A.size));
+  f.append('entry.326955045_year', y); f.append('entry.326955045_month', +m); f.append('entry.326955045_day', +d);
+  add(125983162, A.end); add(704633580, A.home);
+  add(276130366, {'10s': "10's", '20s': "20's", '30s': "30's", '40s': "40's", '50s': "50's", '60+': "60's~"}[A.age]);
+  add(485428648, {WhatsApp: 'whatsapp', Instagram: 'Instagram', Email: 'e-mail', LINE: 'LINE', Facebook: 'Facebook', Other: 'Others'}[A.contact]);
+  add(1919043072, A.contactId);
+  const t = A.things || [], sub = ['Anime/Cartoon', 'Manga/Comic'];
+  if (t.includes('Arcades')) sub.push('Videogame'); if (t.includes('Retro games')) sub.push('Retrogame');
+  sub.forEach(v => add(414917376, v));
+  add(1540156057, (A.titles || []).join(', ') + (A.chars ? '\nFavorite characters: ' + A.chars : ''));
+  other(1696159737, t, {'Figure shops': 'Figurine shops', 'Maid café': 'Maid cafe', Arcades: 'Arcade', 'Retro games': 'Retro game store', 'Anime apparel': 'Anime related apparel store', 'Anime pilgrimage spots': 'Anime shrine'});
+  other(1178448349, A.help, {'Restaurant picks': 'Need recommendations for nice Japanese Restaurants!', 'Souvenir hunting': "There's something I've asked to buy for souvenirs", 'Getting around': 'No idea how I can make use of transportation system', Nightlife: 'Need recommendation for drinking/night life', 'Survival Japanese': 'Need to know basic Japanese skills to survive in Japan!'});
+  const areas = (A.areas || []).map(a => a === 'Somewhere else' ? (A.areaOther || 'Somewhere else') : a);
+  add(1745318836, [A.merch, '— from the new questionnaire —', 'Areas: ' + areas.join(', '), 'Youngest: ' + A.age, 'Wheelchair/stroller: ' + (A.accessQ || 'No'),
+    'Hungry for: ' + ((A.love || []).join(', ') || '-'), "Can't eat: " + ((A.avoid || []).join(', ') || '-'), 'Pace: ' + Q.D.pace[A.pace - 1]].filter(Boolean).join('\n'));
+  f.append('pageHistory', '0,1'); f.append('fvv', '1');
+  return f;
+}
+// no-cors なので中身は読めない。通信自体が落ちた時だけ失敗扱い
+function send(A) {
+  nx = document.getElementById('nx'); msg = msg || (nx.closest('.next').insertAdjacentHTML('beforebegin', '<p class="sendmsg" role="status"></p>'), document.querySelector('.sendmsg'));
+  nx.disabled = true; nx.textContent = 'Sending…'; msg.textContent = '';
+  return fetch(FORM, {method: 'POST', mode: 'no-cors', body: payload(A)});
+}
+window.__payload = payload;
+</script></body></html>

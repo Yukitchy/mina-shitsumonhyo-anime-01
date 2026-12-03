@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FBF6F5"><title>Tour questionnaire — Live ticket</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../shared.css"><link rel="stylesheet" href="../walk.css"><script src="../../shared.js"></script><script src="../walk.js"></script>
+<style>
+.tk{margin:14px 16px 0;display:grid;grid-template-columns:1fr 54px;background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--line),0 10px 26px #33272B14;position:relative;overflow:hidden}
+.tk .main{padding:12px 14px 12px 16px;min-width:0}
+.tk .stub{border-left:2px dashed var(--line);display:grid;place-items:center;background:var(--acc2);position:relative}
+.tk .stub span{writing-mode:vertical-rl;font:700 11px/1 var(--f-b);letter-spacing:.18em;color:var(--acc-ink)}
+.tk::before,.tk::after{content:"";position:absolute;right:46px;width:16px;height:16px;border-radius:50%;background:var(--bg)}.tk::before{top:-8px}.tk::after{bottom:-8px}
+.tk small{font:600 10px/1 var(--f-b);letter-spacing:.16em;color:var(--sub)}
+.tk h2{font:800 22px/1.1 var(--f-d);margin:5px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk dl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
+.tk dt{font:600 9.5px/1 var(--f-b);letter-spacing:.12em;color:var(--sub)}.tk dd{margin:4px 0 0;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .empty{color:var(--line)}
+.flash{animation:flash .6s var(--ease)}@keyframes flash{0%{background:var(--acc);color:var(--ink)}100%{background:transparent}}
+.meter{display:flex;align-items:center;gap:8px;margin-top:10px;font:600 12px/1 var(--f-b);color:var(--sub)}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.meter i b{display:block;height:100%;width:0;background:var(--acc-ink);border-radius:3px;transition:width .6s var(--ease)}
+.meter output{min-width:72px;text-align:right;color:var(--acc-ink)}
+.stamp{position:absolute;right:62px;top:14px;font:800 20px/1 var(--f-d);color:var(--acc-ink);border:3px solid var(--acc-ink);border-radius:8px;padding:6px 10px;transform:rotate(-12deg) scale(2.4);opacity:0}
+.stamp.on{animation:slam .45s cubic-bezier(.5,0,.6,1.4) forwards}@keyframes slam{to{transform:rotate(-12deg) scale(1);opacity:.9}}
+.step{padding-top:22px}.step h1{font-size:28px}.step .kick{margin-bottom:8px}
+.fin .tk{margin:0 0 24px}
+.art .tk{margin:20px 0 0;transform:rotate(-4deg);animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:rotate(-2deg) translateY(-8px)}}
+</style></head><body><div class="app" id="app"></div>
+<script>
+const first = s => (s || '').split(/[,&]| and /)[0].trim();
+const ticket = (id = '') => `<div class="tk" ${id}><div class="main"><small>TOKYO ANIME TOUR · MADE FOR</small><h2 data-f="name"><span class="empty">Your name here</span></h2>
+<dl><div><dt>GUESTS</dt><dd data-f="size">2</dd></div><div><dt>AREA</dt><dd data-f="area" class="empty">—</dd></div><div><dt>LOVES</dt><dd data-f="title" class="empty">—</dd></div><div><dt>PACE</dt><dd data-f="pace">Balanced</dd></div></dl>
+<div class="meter"><i><b></b></i><output>0% yours</output></div></div><div class="stub"><span>No. 0001</span></div><p class="stamp">ISSUED</p></div>`;
+let tk;
+function set(f, v) { const d = tk.querySelector(`[data-f=${f}]`); if (!d || d.textContent === v) return; d.textContent = v || '—'; d.classList.toggle('empty', !v); d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); }
+function meter() {
+  const A = W.A, have = [A.name, A.age, A.areas?.length, A.titles?.length, A.chars, A.things?.length, A.love?.length || A.avoid?.length, A.pace !== 3, A.merch || A.end, A.contact && A.contactId].filter(Boolean).length;
+  const p = Math.round(have / 10 * 100); tk.querySelector('.meter b').style.width = p + '%'; tk.querySelector('.meter output').textContent = p + '% yours';
+}
+W.run({
+  intro: [["Hi, I'm Yuuki.", 'This is your tour ticket. It is blank for now.', ticket()], ['Every answer fills it in.', 'Most answers are one tap. About 3 minutes.', ticket()], ['Then I build it.', 'A tour made only for you, in your inbox within 24 hours.', ticket()]],
+  top: ticket('id="tk"'), finishLabel: 'Issue my ticket',
+  onStart(q) { tk = q.querySelector('#tk'); },
+  onAnswer(k, v) {
+    const A = W.A;
+    if (k === 'name') set('name', A.name ? A.name.replace(/,\s*/g, ' & ') : '');
+    if (k === 'size') set('size', String(v));
+    if (k === 'areas') set('area', A.areas?.[0] || '');
+    if (k === 'titles') set('title', A.titles?.[0] || '');
+    if (k === 'pace') set('pace', Q.D.pace[v - 1]);
+    meter();
+  },
+  onShow: () => meter(),
+  beforeNext(i, go) { if (i < W.S.length - 1) return go(); tk.querySelector('.stamp').classList.add('on'); setTimeout(go, 900); },
+  onDone(A, app) { Q.confetti(); Q.finale(app, A); app.querySelector('.fin h1').after(tk); const s = tk.querySelector('.stamp'); s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); },
+});
+</script></body></html>

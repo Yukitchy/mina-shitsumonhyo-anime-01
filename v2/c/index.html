@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FBF6F5"><title>Tour questionnaire — Wrapped</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../shared.css"><link rel="stylesheet" href="../walk.css"><script src="../../shared.js"></script><script src="../walk.js"></script>
+<style>
+.q{transition:background .6s var(--ease),color .6s}
+.q[data-c=ink]{background:var(--ink);color:#fff;--sub:#D9CACC;--line:#ffffff33;--card:#ffffff14}
+.q[data-c=acc]{background:var(--acc);--sub:#5A3F42;--line:#33272B2e;--card:#ffffff8c}
+.q[data-c=acc2]{background:var(--acc2);--line:#33272B24;--card:#ffffffa6}
+.q[data-c=ink] .seg i::after{background:#fff}.q[data-c=ink] .kick{color:var(--acc)}
+.q[data-c=acc] .kick{color:var(--ink)}
+.q[data-c=ink] .chip{color:#fff}.q[data-c=ink] .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.q[data-c=ink] .chip[aria-pressed=true]::before{filter:brightness(0)}
+.q[data-c=ink] .btn:not(.ghost){background:#fff;color:var(--ink)}.q[data-c=ink] .card[aria-pressed=true]{border-color:#fff}
+.q[data-c=ink] .field{color:#fff}.q[data-c=ink] .field::placeholder{color:#ffffff80}.q[data-c=ink] .stepper output,.q[data-c=ink] .stepper button{color:#fff}
+.q[data-c=ink] .range input{accent-color:var(--acc)}.q[data-c=ink] .tip{background:var(--acc);color:var(--ink)}.q[data-c=ink] .tip::after{border-top-color:var(--acc)}
+.step h1{font:800 40px/1 var(--f-d);letter-spacing:-.035em}
+.step .kick{font-size:13px}
+.blob{position:absolute;right:-60px;top:-40px;width:220px;height:220px;border-radius:50%;background:currentColor;opacity:.07;pointer-events:none;transition:transform .8s var(--ease)}
+/* 結果発表（ストーリー） */
+.wr{position:absolute;inset:0;z-index:5;color:#fff;background:var(--ink);transition:background .5s var(--ease);display:flex;flex-direction:column;user-select:none}
+.wr .seg{padding:14px 16px 0;flex:0 0 auto}.wr .seg i{background:#ffffff40}.wr .seg i::after{background:#fff;transition:none}
+.wr .seg i.run::after{transform:none;transition:transform 3.4s linear}.wr .seg i.on::after{transform:none}
+.wr .sl{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 28px 60px;position:relative;overflow:hidden}
+.wr .sl>*{opacity:0;animation:up .6s var(--ease) forwards}
+.wr .t1{font:600 15px/1.3 var(--f-b);letter-spacing:.1em;text-transform:uppercase;animation-delay:.1s!important}
+.wr .big{font:800 132px/.85 var(--f-d);letter-spacing:-.05em;margin:18px 0 10px;animation-delay:.35s!important}
+.wr .mid{font:800 52px/.95 var(--f-d);letter-spacing:-.04em;margin:18px 0 14px;animation-delay:.35s!important}
+.wr .t2{font-size:19px;font-weight:500;max-width:22ch;animation-delay:.8s!important}
+.wr .rings{position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;border-radius:50%;border:40px solid currentColor;opacity:.12!important;animation:spin 14s linear infinite!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wr .tap{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;opacity:.7}
+.wr[data-c=acc],.wr[data-c=acc2]{color:var(--ink)}
+.typecard{background:var(--ink);color:#fff;border-radius:22px;padding:18px 20px;margin:0 0 22px;opacity:0;animation:up .6s var(--ease) .2s forwards}
+.typecard small{font-size:12px;letter-spacing:.14em;color:var(--acc)}.typecard b{display:block;font:800 26px/1.1 var(--f-d);margin-top:6px}
+</style></head><body><div class="app" id="app"></div>
+<script>
+const C = ['ink', 'acc', 'acc2'];
+const TYPES = [
+  ['The Treasure Hunter', 'You dig through shelves until you find the one.', ['Figure shops', 'Retro games', 'Used manga (Book-Off)', 'Gacha machines']],
+  ['The Kawaii Explorer', 'Cute things, sweet things, happy things.', ['Maid café', 'Animal café', 'Kawaii plushies', 'Street food & sweets']],
+  ['The Arcade Challenger', 'You came to play, not to watch.', ['Arcades']],
+  ['The Pilgrim', 'You want to stand where the story happened.', ['Anime pilgrimage spots', 'Temples & shrines']],
+  ['The Style Otaku', 'Your fandom is something you wear.', ['Anime apparel']],
+];
+const typeOf = A => TYPES.map(t => [t, t[2].filter(x => (A.things || []).includes(x)).length]).sort((a, b) => b[1] - a[1])[0][0];
+const big = n => `<div style="display:grid;place-items:start;height:100%"><b style="font:800 180px/1 var(--f-d);letter-spacing:-.06em;color:var(--acc)">${n}</b></div>`;
+W.run({
+  intro: [["Hi, I'm Yuuki.", 'Ten questions. Then I show you your Tokyo.', big(10)], ["Tap, don't type.", 'Most answers are one tap. About 3 minutes.', big(3)], ['Then I build it.', 'A tour made only for you, in your inbox within 24 hours.', big(1)]],
+  goLabel: 'Show me', finishLabel: 'See my results',
+  onShow(n, el) { const q = document.getElementById('q'); q.dataset.c = C[n % 3]; el.insertAdjacentHTML('afterbegin', '<i class="blob"></i>'); },
+  onDone(A, app) {
+    const picks = ['titles', 'things', 'love', 'areas'].reduce((s, k) => s + (A[k] || []).length, 0), ty = typeOf(A);
+    const S = [
+      ['ink', `<p class="t1">Your Tokyo, so far</p><p class="big">${picks}</p><p class="t2">things you told me you love.</p>`],
+      ['acc', `<p class="t1">Your number one</p><p class="mid">${Q.esc(A.titles?.[0] || 'Anime')}</p><p class="t2">I'll keep an eye out all day.</p>`],
+      ['ink', `<p class="t1">Your otaku type</p><p class="mid" style="color:var(--acc)">${ty[0]}</p><p class="t2">${ty[1]}</p>`],
+      ['acc2', `<p class="t1">Your pace</p><p class="mid">${Q.D.pace[(A.pace || 3) - 1]}</p><p class="t2">${A.access ? 'Step-free all the way.' : 'With breaks where you need them.'}</p>`],
+    ];
+    app.insertAdjacentHTML('beforeend', `<section class="wr" id="wr"><div class="seg">${S.map(() => '<i></i>').join('')}</div><div class="sl" id="sl"></div><p class="tap">Tap to continue</p></section>`);
+    const wr = app.querySelector('#wr'), sl = wr.querySelector('#sl'), seg = [...wr.querySelectorAll('.seg i')]; let n = -1, tm;
+    const end = () => { clearTimeout(tm); wr.remove(); Q.confetti(); Q.finale(app, A); app.querySelector('.fin h1').insertAdjacentHTML('afterend', `<div class="typecard"><small>YOUR OTAKU TYPE</small><b>${ty[0]}</b></div>`); };
+    const go = d => {
+      n += d; if (n < 0) n = 0; if (n >= S.length) return end();
+      clearTimeout(tm); wr.dataset.c = S[n][0]; wr.style.background = `var(--${S[n][0]})`;
+      sl.innerHTML = S[n][1] + '<i class="rings"></i>';
+      seg.forEach((s, j) => { s.className = j < n ? 'on' : ''; }); requestAnimationFrame(() => requestAnimationFrame(() => seg[n].className = 'run'));
+      tm = setTimeout(() => go(1), 3600);
+    };
+    wr.onclick = e => go(e.clientX - wr.getBoundingClientRect().left < wr.clientWidth * .3 ? -1 : 1); go(1);
+  },
+});
+</script></body></html>

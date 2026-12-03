@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FBF6F5"><title>Tour questionnaire — Focus</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../shared.css"><link rel="stylesheet" href="../walk.css"><script src="../../shared.js"></script><script src="../walk.js"></script>
+<style>
+.app{transition:background .7s var(--ease)}
+.seg{gap:0;height:4px;border-radius:2px;overflow:hidden;background:#33272B14}.seg i{height:4px;border-radius:0;background:none}
+.step{padding:40px 24px 24px}
+.step.in-r{transform:translateY(70px)}.step.out-l{transform:translateY(-70px)}.step.in-l{transform:translateY(-70px)}.step.out-r{transform:translateY(70px)}
+.step .kick{display:none}
+.step h1{font-size:32px;line-height:1.12;margin-bottom:12px}
+.step h1 .num{display:inline-flex;align-items:center;gap:4px;font:600 15px/1 var(--f-b);color:var(--acc-ink);vertical-align:.5em;margin-right:8px}
+.w{display:inline-block;opacity:0;transform:translateY(.4em);animation:wd .5s var(--ease) forwards}@keyframes wd{to{opacity:1;transform:none}}
+.step .hint{opacity:0;animation:wd .5s var(--ease) .45s forwards}
+.chips,.cards,.step .lbl,.step .field,.stepper,.range,.ends{opacity:0;animation:wd .5s var(--ease) .6s forwards}
+.chip{border-radius:10px;padding:0 14px 0 6px;background:#ffffffb3}
+.chip kbd,.card kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:6px;border:1.5px solid currentColor;font:600 12px/1 var(--f-b);opacity:.55}
+.chip[aria-pressed=true]::before{display:none}.chip[aria-pressed=true] kbd{opacity:1;background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.chip[aria-pressed=true]{animation:blinkSel .35s 2}@keyframes blinkSel{50%{opacity:.6}}
+.card{background:#ffffffb3}.card span{display:flex;gap:12px;align-items:flex-start}.card kbd{margin-top:2px;flex:0 0 auto}
+.card[aria-pressed=true] kbd{opacity:1;background:var(--ink);color:#fff;border-color:var(--ink)}
+.next{flex-direction:row;align-items:center;gap:14px}.next .btn{width:auto;padding:0 26px;min-height:50px;border-radius:12px}
+.next .btn:not(.ghost)::after{content:"✓";font-size:16px}.next .btn.ghost{order:2;width:auto}
+.hintkey{font-size:13px;color:var(--sub)}
+.slide h1{font-size:44px}.slide .art{display:flex;align-items:flex-end;gap:6px}
+.art i{display:block;width:18%;border-radius:8px 8px 0 0;background:var(--acc);animation:grow 1.4s var(--ease) both}
+@keyframes grow{from{height:0}}
+</style></head><body><div class="app" id="app"></div>
+<script>
+// 章ごとに背景色が変わる（配色はサイトのクリーム/サーモン/ピーチの範囲）
+const BG = {who: '#FBF6F5', age: '#FBF6F5', areas: '#FCEDE8', titles: '#FBE6D6', chars: '#FBE6D6', things: '#FCEDE8', food: '#F9E1DA', pace: '#FBF6F5', merch: '#FBE6D6', contact: '#FCEDE8'};
+const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const bars = h => [60, 120, 90, 160, 200].map((x, n) => `<i style="height:${x * h}px;animation-delay:${n * .08}s;${n % 2 ? 'background:var(--acc2)' : ''}"></i>`).join('');
+const app = document.getElementById('app');
+W.run({
+  intro: [["Hi, I'm Yuuki.", 'One question at a time. Just you and your tour.', bars(.6)], ['Tap a letter.', 'Most answers are one tap. About 3 minutes.', bars(.8)], ['Then I build it.', 'A tour made only for you, in your inbox within 24 hours.', bars(1)]],
+  goLabel: 'Start', finishLabel: 'Submit',
+  onShow(n, el, s) {
+    app.style.background = BG[s.id];
+    const h = el.querySelector('h1'), words = h.textContent.split(' ');
+    h.innerHTML = `<span class="num">${n + 1}<svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 6h9M6 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>` + words.map((w, j) => `<span class="w" style="animation-delay:${j * .06}s">${w}</span>`).join(' ');
+    el.querySelectorAll('.chips,.cards').forEach(g => g.querySelectorAll('[data-v]').forEach((b, j) => b.insertAdjacentHTML('afterbegin', `<kbd>${L[j] || ''}</kbd>`)));
+  },
+  // 単一選択だけの画面は、答えた瞬間に次へ（Typeformの自動送り）
+  onAnswer(k, v, on, s) {
+    if (s.id === 'age' && W.A.age && W.A.accessQ) setTimeout(() => W.S[W.i].id === 'age' && document.getElementById('nx').click(), 650);
+  },
+});
+</script></body></html>

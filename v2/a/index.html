@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FBF6F5"><title>Tour questionnaire — Buddy</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../shared.css"><link rel="stylesheet" href="../walk.css"><script src="../../shared.js"></script><script src="../walk.js"></script>
+<style>
+.seg{gap:0;border-radius:8px;overflow:hidden;background:var(--line);height:14px;position:relative}
+.seg i{height:14px;border-radius:0;background:none}.seg i::after{background:var(--acc)}
+.seg::after{content:"";position:absolute;left:8px;right:8px;top:3px;height:3px;border-radius:2px;background:#fff;opacity:.45}
+.buddy{display:flex;align-items:flex-end;gap:10px;padding:14px 20px 0}
+.mascot{flex:0 0 64px;height:64px;transform-origin:50% 100%}
+.mascot.hop{animation:hop .55s var(--spring)}
+@keyframes hop{30%{transform:translateY(-14px) scaleY(1.06)}60%{transform:translateY(0) scale(1.08,.92)}}
+.eye{animation:blink 4s infinite;transform-origin:center;transform-box:fill-box}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.bubble{position:relative;flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;font-weight:600;font-size:15px;line-height:1.35;min-height:44px;margin-bottom:10px}
+.bubble::before{content:"";position:absolute;left:-8px;bottom:12px;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:rotate(45deg)}
+.bubble.say{animation:say .35s var(--spring)}@keyframes say{from{transform:scale(.9);opacity:.3}}
+.step{padding-top:20px}.step .kick{display:none}.step h1{font-size:30px}
+.next{transition:background .25s}
+.cheer{position:absolute;left:0;right:0;bottom:0;padding:20px 24px calc(150px + env(safe-area-inset-bottom));background:#DCEBE1;color:var(--ok);transform:translateY(100%);transition:transform .35s var(--ease);z-index:2;display:flex;gap:12px;align-items:center}
+.cheer.on{transform:none}.cheer b{font:800 24px/1 var(--f-d)}.cheer span{display:block;font-weight:600;font-size:15px;margin-top:4px}
+.cheer i{flex:0 0 40px;height:40px;border-radius:50%;background:var(--ok) no-repeat center/22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.cheer.mid{background:var(--acc2);color:var(--acc-ink)}.cheer.mid i{background-color:var(--acc-ink)}
+.cheer.mid ~ .next .btn:not(.ghost){background:var(--acc-ink)}
+.art .mascot{width:180px;height:180px;margin:10px auto 0;animation:hop 1.6s var(--spring) infinite}
+.fin .buddy{padding:0;margin:-8px 0 18px}.fin .mascot{animation:hop .8s var(--spring) 3}
+</style></head><body><div class="app" id="app"></div>
+<script>
+const M = `<svg class="mascot" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="61" rx="16" ry="2.5" fill="#33272B" opacity=".12"/><circle cx="32" cy="34" r="25" fill="#F2A091"/><path d="M8.5 30C10 14 22 8 32 8s22 6 23.5 22c-6-7-14-9-23.5-9S14.5 23 8.5 30z" fill="#33272B"/><circle class="eye" cx="24" cy="36" r="3.3" fill="#33272B"/><circle class="eye" cx="40" cy="36" r="3.3" fill="#33272B"/><path d="M26 45q6 5 12 0" stroke="#33272B" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="16.5" cy="43" r="3.2" fill="#B4432F" opacity=".22"/><circle cx="47.5" cy="43" r="3.2" fill="#B4432F" opacity=".22"/></svg>`;
+const LINE = {who: "Let's start easy!", age: 'No wrong answers here.', areas: 'Ooh, where should we go?', titles: 'My favorite question.', chars: "Who would you high-five?", things: "Now we're talking.", food: "I'm getting hungry.", pace: 'No judging. Promise.', merch: 'Treasure hunt time.', contact: 'Last one. Almost there!'};
+const PRAISE = ['Nice!', 'Great!', 'Love it!', 'Perfect!', 'Awesome!'];
+const first = s => (s || '').split(/[,&]| and /)[0].trim();
+let bb, ms, cheer;
+function say(t) { bb.textContent = t; bb.classList.remove('say'); void bb.offsetWidth; bb.classList.add('say'); ms.classList.remove('hop'); void ms.getBoundingClientRect(); ms.classList.add('hop'); }
+W.run({
+  intro: [["Hi, I'm Yuuki.", "I'll be your guide. Let's find out what you love.", M], ["Tap, don't type.", 'Ten quick questions. About 3 minutes.', M], ['Then I build it.', 'A tour made only for you, in your inbox within 24 hours.', M]],
+  top: `<div class="buddy">${M}<p class="bubble" id="bb"></p></div><div class="cheer" id="cheer"><i></i><div><b></b><span></span></div></div>`,
+  onStart(q) { bb = q.querySelector('#bb'); ms = q.querySelector('.mascot'); cheer = q.querySelector('#cheer'); q.querySelector('.stage').after(cheer); },
+  onShow(n, el, s) { say(LINE[s.id]); },
+  onAnswer(k, v, on) {
+    if (!on) return;
+    const r = {name: () => first(v) && `Nice to meet you, ${first(v)}!`, size: () => `${v} of you. Perfect.`, age: () => 'Got it.', areas: () => `${v}? Good choice.`, titles: () => `${v}! Great pick.`, things: () => `${v}. Adding it.`, love: () => `${v}… yes please.`, avoid: () => "Noted. I'll check every menu.", pace: () => Q.D.pace[v - 1] + '. You got it.', contact: () => `${v} works for me.`}[k];
+    const t = r?.(); if (t) say(t);
+  },
+  beforeNext(i, go, skipped) {
+    const mid = i === 4, last = i === W.S.length - 1;
+    if (last) return go();
+    cheer.classList.toggle('mid', mid);
+    cheer.querySelector('b').textContent = mid ? 'Halfway there!' : skipped ? 'No problem' : PRAISE[i % PRAISE.length];
+    cheer.querySelector('span').textContent = mid ? '5 down, 5 to go. Your tour is taking shape.' : skipped ? 'You can tell me on the day.' : `${i + 1} of 10 done`;
+    cheer.classList.add('on'); say(mid ? 'Halfway! You are doing great.' : 'Next one!');
+    setTimeout(() => { cheer.classList.remove('on'); go(); }, mid ? 1400 : 750);
+  },
+  onDone(A, app) {
+    Q.confetti(); Q.finale(app, A);
+    app.querySelector('.fin-k').insertAdjacentHTML('afterend', `<div class="buddy">${M}<p class="bubble">I'm on it${first(A.name) ? ', ' + Q.esc(first(A.name)) : ''}!</p></div>`);
+  },
+});
+</script></body></html>

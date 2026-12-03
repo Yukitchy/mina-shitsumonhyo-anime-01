@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FBF6F5"><title>Tour questionnaire — B pick what you love</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../shared.css"><script src="../shared.js"></script>
+<style>
+/* 案2: チップで好みを選ぶパーソナライズ型。選んだ数が大きく出る・全ページスキップ可 */
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}
+.pdots{display:flex;gap:6px}.pdots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:all .3s var(--ease)}.pdots i.on{background:var(--ink);transform:scale(1.25)}.pdots i.done{background:var(--acc)}
+.skip{color:var(--sub);font-size:15px;padding:8px}
+.pg{position:absolute;top:58px;left:0;right:0;bottom:104px;overflow-y:auto;padding:22px 20px 30px;transition:opacity .3s,transform .4s var(--ease)}
+.pg.out{opacity:0;transform:translateY(-14px)}.pg.pre{opacity:0;transform:translateY(20px)}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.hd h1{font-size:30px;line-height:1.05;max-width:12ch}
+.num{text-align:right;flex:0 0 auto}.num b{display:block;font:800 56px/0.9 var(--f-d);letter-spacing:-.04em}.num small{font-size:12px;letter-spacing:.12em;color:var(--sub)}
+.num b.bump{animation:bump .35s var(--spring)}@keyframes bump{40%{transform:scale(1.25);color:var(--acc-ink)}}
+.cloud{display:flex;flex-wrap:wrap;gap:10px}
+.cloud .chip{min-height:48px;padding:0 18px;font-size:16px;opacity:0;animation:in .45s var(--spring) forwards;animation-delay:var(--d)}
+@keyframes in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.cloud .chip.big{font:700 19px/1 var(--f-d);min-height:58px;padding:0 22px}
+.chip[data-s="2"]{background:var(--card);border-color:var(--acc-ink);color:var(--acc-ink);text-decoration:line-through;transform:none}
+.chip[data-s="1"]{background:var(--ink);border-color:var(--ink);color:#fff;transform:scale(1.04)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--sub);margin:-8px 0 18px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--ink)}.legend span+span::before{background:none;border:1.5px solid var(--acc-ink)}
+.sub{font-weight:600;font-size:14px;margin:26px 0 10px}
+.add{display:flex;gap:8px;margin-top:14px}.add .field{min-height:48px;padding:10px 14px;font-size:16px}
+.cta{position:absolute;left:0;right:0;bottom:0;padding:14px 20px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.cta .btn span{opacity:.6;font-weight:500}
+.f{display:grid;gap:10px}
+</style></head><body><div class="app" id="app">
+<div class="top"><div class="pdots" id="pd"></div><button class="skip" id="skip">Skip</button></div>
+<div class="cta"><button class="btn" id="cta">Continue</button></div>
+</div>
+<script>
+const {D, esc, confetti, finale} = Q, A = {pace: 3, size: 2}, app = document.getElementById('app');
+const cloud = (k, list, big) => `<div class="cloud" data-k="${k}">${list.map((v, i) => `<button class="chip${big ? ' big' : ''}" style="--d:${i * 45}ms" aria-pressed="${(A[k] || []).includes(v)}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+const one = (k, list) => `<div class="cloud" data-k="${k}" data-single>${list.map((v, i) => `<button class="chip" style="--d:${i * 45}ms" aria-pressed="${A[k] === v}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+const P = [
+ {h: 'Where in Tokyo?', n: () => (A.areas || []).length, html: () => cloud('areas', D.areas.map(a => a[0]), 1)},
+ {h: 'What sounds fun?', n: () => (A.things || []).length, html: () => cloud('things', D.things)},
+ {h: 'Your favorite titles', n: () => (A.titles || []).length, html: () => cloud('titles', [...new Set([...D.titles, ...(A.titles || [])])]) + `<div class="add"><input class="field" id="addt" placeholder="Add your own" enterkeyhint="done"><button class="chip" id="addb">Add</button></div><p class="sub">Favorite characters?</p><input class="field" data-in="chars" placeholder="e.g. Gojo, Pikachu" value="${esc(A.chars || '')}">`},
+ {h: 'Food: love it or skip it', n: () => (A.love || []).length + (A.avoid || []).length, html: () => `<p class="legend"><span>Tap once: love</span><span>Twice: can't eat</span></p><div class="cloud" data-k="food">${[...D.love, ...D.avoid.filter(x => x !== 'Allergies')].map((v, i) => `<button class="chip" style="--d:${i * 40}ms" data-s="${(A.love || []).includes(v) ? 1 : (A.avoid || []).includes(v) ? 2 : 0}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div><p class="sub">Allergies?</p><input class="field" data-in="allergy" placeholder="e.g. peanuts" value="${esc(A.allergy || '')}">`},
+ {h: 'Your crew & pace', n: () => (A.age ? 1 : 0) + (A.paceSet ? 1 : 0) + (A.access ? 1 : 0), html: () => `<p class="sub" style="margin-top:0">Pace</p>${one('paceL', D.pace)}<p class="sub">Youngest in the group</p>${one('age', D.ages)}<p class="sub">Wheelchair or stroller?</p>${one('accessQ', ['No', 'Yes'])}`},
+ {h: 'Last bit — who are you?', n: () => ['name', 'contact', 'contactId'].filter(k => A[k]).length, ok: () => A.name && A.contact && A.contactId, html: () => `<div class="f"><input class="field" data-in="name" placeholder="Names of everyone coming" value="${esc(A.name || '')}">${one('contact', D.contact)}<input class="field" data-in="contactId" placeholder="Your ID, number or email" value="${esc(A.contactId || '')}"><input class="field" data-in="merch" placeholder="Must-buy item? (optional)" value="${esc(A.merch || '')}"></div><p class="sub">Anything else I can help with?</p>${cloud('help', D.help)}`},
+];
+const pd = document.getElementById('pd'), cta = document.getElementById('cta'); pd.innerHTML = P.map(() => '<i></i>').join('');
+let i = -1, pg;
+function show(n) {
+  const old = pg; i = n; const p = P[n];
+  pg = document.createElement('section'); pg.className = 'pg pre';
+  pg.innerHTML = `<div class="hd"><h1>${p.h}</h1><div class="num"><b id="nm">${p.n()}</b><small>PICKED</small></div></div>${p.html()}`;
+  app.append(pg); requestAnimationFrame(() => requestAnimationFrame(() => pg.classList.remove('pre')));
+  if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
+  [...pd.children].forEach((d, j) => d.className = j === n ? 'on' : j < n ? 'done' : '');
+  pg.addEventListener('click', tap); pg.addEventListener('input', e => { if (e.target.dataset.in) A[e.target.dataset.in] = e.target.value.trim(); count(); });
+  pg.querySelector('#addt')?.addEventListener('keydown', e => e.key === 'Enter' && add());
+  pg.querySelector('#addb')?.addEventListener('click', add);
+  document.getElementById('skip').style.visibility = n === P.length - 1 ? 'hidden' : '';
+  count(true);
+}
+function count(silent) {
+  const nm = pg.querySelector('#nm'), v = P[i].n(), b = nm.textContent != v; nm.textContent = v;
+  if (b && !silent) { nm.classList.remove('bump'); void nm.offsetWidth; nm.classList.add('bump'); }
+  const last = i === P.length - 1, ok = P[i].ok ? P[i].ok() : true;
+  cta.disabled = !ok; cta.innerHTML = last ? 'Build my tour' : v ? `Continue <span>· ${v} picked</span>` : 'Continue';
+}
+function tap(e) {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const g = b.parentElement, k = g.dataset.k, v = b.dataset.v;
+  if (k === 'food') { const s = (+b.dataset.s + 1) % 3; b.dataset.s = s; A.love = (A.love || []).filter(x => x !== v); A.avoid = (A.avoid || []).filter(x => x !== v); if (s === 1) A.love.push(v); if (s === 2) A.avoid.push(v); }
+  else if (g.hasAttribute('data-single')) { g.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); A[k] = v; if (k === 'paceL') { A.pace = D.pace.indexOf(v) + 1; A.paceSet = 1; } if (k === 'accessQ') A.access = v === 'Yes'; }
+  else { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); A[k] = on ? [...(A[k] || []), v] : A[k].filter(x => x !== v); }
+  count();
+}
+function add() {
+  const t = pg.querySelector('#addt'), v = t.value.trim(); if (!v) return; t.value = '';
+  A.titles = [...new Set([...(A.titles || []), v])];
+  pg.querySelector('[data-k=titles]').insertAdjacentHTML('beforeend', `<button class="chip" aria-pressed="true" data-v="${esc(v)}">${esc(v)}</button>`); count();
+}
+cta.onclick = () => i < P.length - 1 ? show(i + 1) : (pg.remove(), app.querySelector('.top').remove(), cta.parentElement.remove(), confetti(), finale(app, A));
+document.getElementById('skip').onclick = () => i < P.length - 1 && show(i + 1);
+show(0);
+</script></body></html>

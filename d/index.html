@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FBF6F5"><title>Tour questionnaire — D swipe deck</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../shared.css"><script src="../shared.js"></script>
+<style>
+/* 案4: カードを左右にはじくゲーム型。右=Yes / 左=Nah / 上=Must */
+.hud{padding:16px 20px 0}
+.hud-t{display:flex;justify-content:space-between;align-items:baseline}
+.stage-n{font:600 12px/1 var(--f-b);letter-spacing:.16em;color:var(--acc-ink)}
+.score{font-size:14px;color:var(--sub)}.score b{font:800 20px/1 var(--f-d);color:var(--ink);display:inline-block}.score b.bump{animation:bump .4s var(--spring)}
+@keyframes bump{40%{transform:scale(1.5)}}
+.pbar{height:4px;border-radius:2px;background:var(--line);margin-top:12px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--ink);width:0;transition:width .4s var(--ease)}
+.deck{position:absolute;top:70px;left:20px;right:20px;bottom:128px}
+.cd{position:absolute;inset:0;border-radius:28px;background:var(--card);box-shadow:0 1px 0 var(--line),0 20px 50px #33272B1c;padding:26px 24px;display:flex;flex-direction:column;touch-action:none;user-select:none;transition:transform .45s var(--ease),opacity .45s;will-change:transform;overflow:hidden}
+.cd.back{transform:translateY(16px) scale(.94);opacity:.7;pointer-events:none}
+.cd.drag{transition:none}
+.blk{flex:1;border-radius:20px;margin-bottom:22px;position:relative;overflow:hidden;background:var(--c1)}
+.blk i{position:absolute;border-radius:50%;background:var(--c2)}
+.cd h2{font-size:34px;line-height:1.02;margin-bottom:8px}.cd p{margin:0;color:var(--sub)}
+.cd .k{font:600 12px/1 var(--f-b);letter-spacing:.16em;color:var(--acc-ink);margin-bottom:10px}
+.stamp{position:absolute;top:34px;font:800 30px/1 var(--f-d);letter-spacing:.04em;padding:6px 14px;border:4px solid;border-radius:12px;transform:rotate(-8deg);opacity:0;background:#fff}
+.stamp.yes{left:34px;color:var(--ok)}.stamp.nah{right:34px;color:var(--sub)}.stamp.must{left:50%;margin-left:-60px;color:var(--acc-ink)}
+.form{overflow-y:auto;touch-action:auto;user-select:auto}.form .chips{margin:8px 0 18px}.form .lb{font-weight:600;font-size:14px;margin:4px 0 0}
+.form .field{margin:8px 0 14px;min-height:48px;padding:10px 14px}
+.form .btn{margin-top:auto}
+.acts{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:22px}
+.acts button{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 1px 0 var(--line),0 8px 20px #33272B1a;display:grid;place-items:center;transition:transform .2s var(--spring),opacity .3s}
+.acts button:active{transform:scale(.88)}.acts .must{width:52px;height:52px}.acts button[data-a=yes]{background:var(--ink);color:#fff}
+.acts.off button{opacity:0;pointer-events:none}
+.lv{position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:4;pointer-events:none}
+.lv div{background:var(--ink);color:#fff;border-radius:24px;padding:22px 30px;animation:lv 1.4s var(--ease) forwards}
+.lv small{display:block;font:600 12px/1 var(--f-b);letter-spacing:.2em;color:var(--acc);margin-bottom:8px}.lv b{font:800 30px/1 var(--f-d)}
+@keyframes lv{0%{opacity:0;transform:scale(.7)}20%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.05)}}
+.res{position:absolute;inset:0;padding:60px 24px 30px;display:flex;flex-direction:column;animation:finIn .5s var(--ease) both;background:var(--bg);z-index:3}
+.res h1{font-size:44px;line-height:1;margin-bottom:8px}.res .chips{margin:22px 0 auto}
+.res .chip{animation:in .4s var(--spring) both;animation-delay:var(--d)}.res .chip.must{background:var(--acc);border-color:var(--acc)}
+@keyframes in{from{opacity:0;transform:scale(.5)}}
+</style></head><body><div class="app" id="app">
+<div class="hud"><div class="hud-t"><span class="stage-n" id="sn"></span><span class="score">Matches <b id="sc">0</b></span></div><div class="pbar"><i id="pb"></i></div></div>
+<div class="deck" id="deck"></div>
+<div class="acts" id="acts">
+ <button data-a="nah" aria-label="Not for me"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+ <button data-a="must" class="must" aria-label="Must do"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z" fill="#F2A091"/></svg></button>
+ <button data-a="yes" aria-label="Yes"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" fill="#F2A091"/></svg></button>
+</div></div>
+<script>
+const {D, esc, confetti, finale} = Q, A = {things: [], areas: [], love: [], must: [], pace: 3}, app = document.getElementById('app');
+const PAL = [['#F2A091', '#F6D5BD'], ['#33272B', '#F2A091'], ['#F6D5BD', '#C8762A'], ['#EADDD9', '#33272B']];
+const DESC = {'Figure shops': 'Floors of scale figures, from rare to new', 'Retro games': 'Famicom, Game Boy, arcade boards', 'Arcades': 'Crane games, rhythm games, fighters', 'Maid café': 'Cute, silly, very Akihabara', 'Anime apparel': 'Wearable merch that isn’t cringe', 'Anime pilgrimage spots': 'Real places from your shows', 'Gacha machines': 'Walls of capsule toys', 'Street food & sweets': 'Snack as we walk', 'Animal café': 'Owls, hedgehogs, cats', 'Kawaii plushies': 'Pick the softest one', 'Temples & shrines': 'Quiet old Tokyo between the neon', 'Used manga (Book-Off)': 'Cheap treasure hunting'};
+const deck = [];
+const stage = (name, cards) => cards.forEach((c, i) => deck.push({...c, stage: name, first: i === 0}));
+stage('STAGE 1 · PLACES', D.areas.slice(0, 4).map(([t, s]) => ({k: 'areas', t, s, kick: 'AREA'})));
+stage('STAGE 2 · THINGS TO DO', D.things.map(t => ({k: 'things', t, s: DESC[t], kick: 'WOULD YOU…'})));
+stage('STAGE 3 · FOOD', D.love.map(t => ({k: 'love', t, s: 'Lunch or snack candidate', kick: 'HUNGRY FOR…'})));
+stage('STAGE 4 · YOU', [
+ {form: 1, html: () => `<p class="k">SPECIAL CARD</p><h2 style="font-size:28px">Anything you can't eat?</h2>${chips('avoid', D.avoid)}<p class="lb">How should the day feel?</p>${chips('paceL', D.pace, 1)}<p class="lb">Wheelchair or stroller?</p>${chips('accessQ', ['No', 'Yes'], 1)}<button class="btn" data-done>Next card</button>`},
+ {form: 1, html: () => `<p class="k">SPECIAL CARD</p><h2 style="font-size:28px">Your favorites</h2>${chips('titles', D.titles.slice(0, 10))}<input class="field" data-in="more" placeholder="Other titles or characters"><button class="btn" data-done>Next card</button>`},
+ {form: 1, ok: () => A.name && A.contact && A.contactId, html: () => `<p class="k">LAST CARD</p><h2 style="font-size:28px">Who's playing?</h2><input class="field" data-in="name" placeholder="Names of everyone coming"><p class="lb">Send my plan via</p>${chips('contact', D.contact, 1)}<input class="field" data-in="contactId" placeholder="Your ID, number or email"><input class="field" data-in="merch" placeholder="Must-buy item? (optional)"><button class="btn" data-done disabled>See my matches</button>`},
+]);
+function chips(k, list, single) { return `<div class="chips" data-k="${k}" ${single ? 'data-single' : ''}>${list.map(v => `<button class="chip" aria-pressed="false" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`; }
+const D_ = document.getElementById('deck'), acts = document.getElementById('acts'), sc = document.getElementById('sc');
+let n = 0, card;
+function render() {
+  D_.innerHTML = '';
+  [n + 1, n].forEach(j => {
+    const c = deck[j]; if (!c) return;
+    const el = document.createElement('div'); el.className = 'cd' + (j > n ? ' back' : '') + (c.form ? ' form' : '');
+    if (c.form) el.innerHTML = c.html();
+    else { const [c1, c2] = PAL[j % 4]; el.style.setProperty('--c1', c1); el.style.setProperty('--c2', c2);
+      el.innerHTML = `<div class="blk"><i style="width:${120 + j % 3 * 40}px;height:${120 + j % 3 * 40}px;right:${-20 + j % 4 * 15}%;top:${10 + j % 5 * 8}%"></i><i style="width:46px;height:46px;left:12%;bottom:14%"></i></div><p class="k">${c.kick}</p><h2>${esc(c.t)}</h2><p>${esc(c.s)}</p><span class="stamp yes">YES!</span><span class="stamp nah">NAH</span><span class="stamp must">MUST</span>`; }
+    D_.append(el); if (j === n) card = el;
+  });
+  const c = deck[n]; if (!c) return;
+  document.getElementById('sn').textContent = c.stage; document.getElementById('pb').style.width = n / deck.length * 100 + '%';
+  acts.classList.toggle('off', !!c.form);
+  if (c.first) { const lv = document.createElement('div'); lv.className = 'lv'; lv.innerHTML = `<div><small>${n ? 'LEVEL UP' : 'READY?'}</small><b>${c.stage.split('· ')[1]}</b></div>`; app.append(lv); setTimeout(() => lv.remove(), 1400); }
+  if (c.form) bindForm(card, c); else bindDrag(card);
+}
+function decide(a) {
+  const c = deck[n]; if (!c || c.form) return;
+  if (a !== 'nah') { A[c.k].push(c.t); if (a === 'must') A.must.push(c.t); sc.textContent = +sc.textContent + 1; sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); }
+  const dx = a === 'yes' ? 1 : a === 'nah' ? -1 : 0;
+  card.querySelector('.stamp.' + a).style.opacity = 1;
+  card.style.transform = `translate(${dx * 140}%, ${a === 'must' ? -130 : 10}%) rotate(${dx * 18}deg)`; card.style.opacity = 0;
+  setTimeout(() => { n++; render(); }, 300);
+}
+function bindDrag(el) {
+  let x0, y0, dx = 0, dy = 0;
+  el.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; el.setPointerCapture(e.pointerId); el.classList.add('drag'); };
+  el.onpointermove = e => {
+    if (x0 == null) return; dx = e.clientX - x0; dy = e.clientY - y0;
+    el.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 18}deg)`;
+    el.querySelector('.yes').style.opacity = Math.max(0, dx / 100); el.querySelector('.nah').style.opacity = Math.max(0, -dx / 100); el.querySelector('.must').style.opacity = Math.max(0, -dy / 120 - Math.abs(dx) / 200);
+  };
+  el.onpointerup = el.onpointercancel = () => {
+    el.classList.remove('drag'); x0 = null;
+    if (dx > 90) decide('yes'); else if (dx < -90) decide('nah'); else if (dy < -110) decide('must');
+    else { el.style.transform = ''; el.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0); }
+    dx = dy = 0;
+  };
+}
+function bindForm(el, c) {
+  const done = el.querySelector('[data-done]'), chk = () => done.disabled = c.ok ? !c.ok() : false;
+  el.onclick = e => {
+    if (e.target.closest('[data-done]')) { el.style.transform = 'translateY(-120%)'; el.style.opacity = 0; return setTimeout(() => { n++; n < deck.length ? render() : results(); }, 300); }
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    const g = b.parentElement, k = g.dataset.k, v = b.dataset.v;
+    if (g.hasAttribute('data-single')) { g.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); A[k] = v; if (k === 'paceL') A.pace = D.pace.indexOf(v) + 1; if (k === 'accessQ') A.access = v === 'Yes'; }
+    else { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); A[k] = on ? [...(A[k] || []), v] : A[k].filter(x => x !== v); }
+    chk();
+  };
+  el.oninput = e => { const k = e.target.dataset.in; if (k === 'more') A.chars = e.target.value; else if (k) A[k] = e.target.value.trim(); chk(); };
+  chk();
+}
+acts.onclick = e => { const b = e.target.closest('[data-a]'); b && decide(b.dataset.a); };
+addEventListener('keydown', e => ({ArrowRight: 'yes', ArrowLeft: 'nah', ArrowUp: 'must'})[e.key] && decide({ArrowRight: 'yes', ArrowLeft: 'nah', ArrowUp: 'must'}[e.key]));
+function results() {
+  document.getElementById('pb').style.width = '100%'; acts.classList.add('off');
+  // 並び: Must→その他の順。Must を先に紹介する
+  A.things.sort((a, b) => A.must.includes(b) - A.must.includes(a));
+  const all = [...A.areas, ...A.things, ...A.love];
+  const r = document.createElement('section'); r.className = 'res';
+  r.innerHTML = `<p class="fin-k">IT'S A MATCH</p><h1>${all.length} matches</h1><p class="muted">${A.must.length ? `${A.must.length} marked as must-do. ` : ''}Here’s what you’re into:</p><div class="chips">${all.map((v, i) => `<span class="chip${A.must.includes(v) ? ' must' : ''}" style="--d:${.2 + i * .06}s">${esc(v)}</span>`).join('')}</div><button class="btn" id="bt">Build my tour</button>`;
+  app.append(r); confetti();
+  r.querySelector('#bt').onclick = () => { app.querySelectorAll('.hud,.deck,.acts,.res').forEach(x => x.remove()); finale(app, A); };
+}
+render();
+</script></body></html>

@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FBF6F5"><title>Tour questionnaire — E tour passport</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../shared.css"><script src="../shared.js"></script>
+<style>
+/* 案5: チェックリストを埋める達成感型。好きな順に開いて、終わるとスタンプ */
+.home{position:absolute;inset:0;overflow-y:auto;padding:40px 20px 130px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+.head h1{font-size:32px;line-height:1.02}.head p{margin:8px 0 0;color:var(--sub);font-size:15px}
+.ring{position:relative;flex:0 0 92px;height:92px}.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 24px/1 var(--f-d)}.ring b small{font:500 12px/1 var(--f-b);color:var(--sub)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{width:100%;display:grid;grid-template-columns:34px 1fr 44px;gap:12px;align-items:center;text-align:left;padding:16px 14px 16px 16px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);transition:border-color .3s,background .3s}
+.row em{font:700 15px/1 var(--f-d);font-style:normal;color:var(--sub)}
+.row b{display:block;font-weight:600;font-size:17px}.row small{color:var(--sub);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .opt{font-size:11px;letter-spacing:.08em;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px;font-weight:500}
+.st{width:44px;height:44px;border-radius:50%;border:2px dashed var(--line);position:relative}
+.row.done{background:#FFFBFA;border-color:var(--acc2)}.row.done small{color:var(--ink)}
+.row.done .st{border:0}
+.row.done .st::after{content:"DONE";position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc-ink);color:var(--acc-ink);display:grid;place-items:center;font:800 11px/1 var(--f-d);letter-spacing:.06em;transform:rotate(-8deg)}
+.row.fx .st::after{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:rotate(-8deg) scale(2.2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.sub{position:absolute;left:0;right:0;bottom:0;padding:14px 20px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.sub .btn:not(:disabled){animation:glow 1.6s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 8px #F2A09155}}
+/* コーチマーク */
+.coach{position:absolute;inset:0;z-index:8}
+.hole{position:absolute;border-radius:20px;box-shadow:0 0 0 2000px #33272Bcc;transition:all .4s var(--ease)}
+.tip{position:absolute;left:20px;right:20px;background:#fff;border-radius:18px;padding:16px 18px;animation:up .4s var(--ease) .2s both}
+.tip::before{content:"";position:absolute;top:-8px;left:40px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
+.tip b{display:block;font:700 18px/1.2 var(--f-d);margin-bottom:4px}.tip p{margin:0 0 12px;color:var(--sub);font-size:15px}.tip button{font-weight:600;color:var(--acc-ink)}
+/* ボトムシート */
+.scrim{position:absolute;inset:0;background:#33272B66;opacity:0;pointer-events:none;transition:opacity .3s;z-index:6}
+.open .scrim{pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;display:flex;flex-direction:column;background:var(--bg);border-radius:26px 26px 0 0;transform:translateY(100%);transition:transform .45s var(--ease);z-index:7}
+.open .scrim{opacity:1}.open .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0}
+.sh-b{overflow-y:auto;padding:16px 20px 10px}.sh-b h2{font-size:26px;margin-bottom:16px}
+.sh-b .lb{font-weight:600;font-size:14px;margin:18px 0 10px}.sh-b .field{margin-bottom:8px}
+.sh-f{padding:10px 20px calc(18px + env(safe-area-inset-bottom))}
+</style></head><body><div class="app" id="app">
+<section class="home" id="home">
+ <div class="head"><div><h1>Your tour passport</h1><p>Fill these in, any order. Each one takes under a minute.</p></div>
+ <div class="ring"><svg width="92" height="92"><circle class="bg" cx="46" cy="46" r="40"/><circle class="fg" id="fg" cx="46" cy="46" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"/></svg><b><span><span id="cn">0</span><small>/7</small></span></b></div></div>
+ <ol class="list" id="list"></ol>
+</section>
+<div class="sub"><button class="btn" id="go" disabled>Send to Yuuki</button></div>
+<div class="scrim" id="scrim"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="sh-b" id="shb"></div><div class="sh-f"><button class="btn" id="save">Save</button></div></div>
+</div>
+<script>
+const {D, esc, confetti, finale} = Q, A = {size: 2, pace: 3}, app = document.getElementById('app'), done = new Set();
+const chips = (k, list, single) => `<div class="chips" data-k="${k}" ${single ? 'data-single' : ''}>${list.map(v => `<button class="chip" aria-pressed="${single ? A[k] === v : (A[k] || []).includes(v)}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+const field = (k, ph, type = 'text') => `<input class="field" type="${type}" data-in="${k}" placeholder="${ph}" value="${esc(A[k] || '')}">`;
+const list = a => (a || []).join(', ');
+const S = [
+ {t: 'About your group', d: 'Names, group size, ages', sum: () => `${A.name} · ${A.size} guests`, ok: () => A.name && A.age,
+  html: () => `<h2>About your group</h2>${field('name', 'Names of everyone coming')}<p class="lb">How many of you?</p>${chips('sizeS', ['1', '2', '3', '4', '5', '6', '7+'], 1)}<p class="lb">Youngest in the group</p>${chips('age', D.ages, 1)}<p class="lb">Wheelchair or stroller?</p>${chips('accessQ', ['No', 'Yes'], 1)}`},
+ {t: 'Where in Tokyo', d: 'Akihabara, Nakano, Ikebukuro…', sum: () => list(A.areas), ok: () => A.areas?.length, html: () => `<h2>Where in Tokyo?</h2>${chips('areas', D.areas.map(a => a[0]))}`},
+ {t: 'Your favorites', d: 'Anime, manga, games, characters', sum: () => list(A.titles), ok: () => A.titles?.length,
+  html: () => `<h2>Your favorites</h2>${chips('titles', D.titles)}<p class="lb">Something else, or favorite characters?</p>${field('chars', 'e.g. Gojo, Pikachu')}`},
+ {t: 'Things to do', d: 'Figures, retro games, cafés…', sum: () => list(A.things), ok: () => A.things?.length, html: () => `<h2>Things to do</h2>${chips('things', D.things)}`},
+ {t: 'Food', d: 'Cravings and things to avoid', opt: 1, sum: () => list([...(A.love || []), ...(A.avoid || []).map(x => 'no ' + x.replace(/^No /, '').toLowerCase())]),
+  html: () => `<h2>Food</h2><p class="lb" style="margin-top:0">Hungry for</p>${chips('love', D.love)}<p class="lb">Can't eat / avoid</p>${chips('avoid', D.avoid)}${field('allergy', 'Allergies? (optional)')}`},
+ {t: 'Pace & timing', d: 'How the day should feel', opt: 1, sum: () => D.pace[A.pace - 1] + (A.end ? ' · end by ' + A.end : ''),
+  html: () => `<h2>Pace & timing</h2>${chips('paceL', D.pace, 1)}<p class="lb">Need to finish by?</p>${field('end', '', 'time')}<p class="lb">Must-buy item?</p>${field('merch', 'e.g. a limited figure')}`},
+ {t: 'Where to send your plan', d: 'WhatsApp, Instagram, email…', sum: () => `${A.contact} · ${A.contactId}`, ok: () => A.contact && A.contactId,
+  html: () => `<h2>Where to send your plan</h2>${chips('contact', D.contact, 1)}${field('contactId', 'Your ID, number or email')}<p class="lb">Anything else I can help with?</p>${chips('help', D.help)}`},
+];
+const L = document.getElementById('list');
+function draw() {
+  L.innerHTML = S.map((s, i) => `<li><button class="row${done.has(i) ? ' done' : ''}${i === stampFx ? ' fx' : ''}" data-i="${i}"><em>0${i + 1}</em><span><b>${s.t}${s.opt ? '<span class="opt">OPTIONAL</span>' : ''}</b><small>${done.has(i) ? esc(s.sum()) : s.d}</small></span><span class="st"></span></button></li>`).join('');
+  stampFx = -1;
+  document.getElementById('cn').textContent = done.size;
+  document.getElementById('fg').style.strokeDashoffset = 251.3 * (1 - done.size / 7);
+  document.getElementById('go').disabled = !S.every((s, i) => s.opt || done.has(i));
+}
+let cur, stampFx = -1;
+const sheet = document.getElementById('sheet'), shb = document.getElementById('shb'), save = document.getElementById('save');
+const chk = () => save.disabled = S[cur].ok ? !S[cur].ok() : false;
+function open(i) { cur = i; shb.innerHTML = S[i].html(); shb.scrollTop = 0; app.classList.add('open'); chk(); }
+function close() { app.classList.remove('open'); }
+L.onclick = e => { const r = e.target.closest('[data-i]'); r && open(+r.dataset.i); };
+document.getElementById('scrim').onclick = close;
+save.onclick = () => { done.add(cur); stampFx = cur; close(); setTimeout(draw, 320); };
+shb.onclick = e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const g = b.parentElement, k = g.dataset.k, v = b.dataset.v;
+  if (g.hasAttribute('data-single')) { g.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); A[k] = v; if (k === 'paceL') A.pace = D.pace.indexOf(v) + 1; if (k === 'accessQ') A.access = v === 'Yes'; if (k === 'sizeS') A.size = parseInt(v); }
+  else { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); A[k] = on ? [...(A[k] || []), v] : A[k].filter(x => x !== v); }
+  chk();
+};
+shb.oninput = e => { const k = e.target.dataset.in; if (k) A[k] = e.target.value.trim(); chk(); };
+document.getElementById('go').onclick = () => { confetti(); app.innerHTML = ''; finale(app, A); };
+draw();
+// 初回だけコーチマーク
+setTimeout(() => {
+  const r = L.firstElementChild.getBoundingClientRect(), a = app.getBoundingClientRect(), c = document.createElement('div'); c.className = 'coach';
+  c.innerHTML = `<div class="hole" style="left:${r.left - a.left - 6}px;top:${r.top - a.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px"></div><div class="tip" style="top:${r.bottom - a.top + 18}px"><b>Start anywhere</b><p>Tap a section to fill it in. You'll get a stamp for each one.</p><button>Got it</button></div>`;
+  app.append(c); c.onclick = () => c.remove();
+}, 700);
+</script></body></html>

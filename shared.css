@@ -1,0 +1,48 @@
+/* 共通: 配色は animesenseijp.com から（クリーム/サーモン/こげ茶）。案ごとの差は骨格だけ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#FBF6F5;--card:#fff;--ink:#33272B;--sub:#76666A;--line:#EADDD9;--acc:#F2A091;--acc2:#F6D5BD;--acc-ink:#B4432F;--ok:#3E7C59;
+--f-d:"Bricolage Grotesque",system-ui,sans-serif;--f-b:"Inter",system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.5,.5,1)}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-b);-webkit-font-smoothing:antialiased;overflow:hidden}
+.app{position:relative;max-width:440px;height:100%;height:100dvh;margin:0 auto;overflow:hidden;background:var(--bg)}
+@media (min-width:600px){body{background:#EFE6E3}.app{box-shadow:0 0 0 1px var(--line),0 30px 80px #33272B1f}}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,textarea{font:inherit;color:var(--ink)}
+h1,h2{font-family:var(--f-d);font-weight:700;letter-spacing:-.02em;margin:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;background:var(--ink);color:#fff;font-weight:600;font-size:17px;transition:transform .15s var(--ease),opacity .2s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.3}
+.btn.ghost{background:transparent;color:var(--sub);min-height:44px;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:15px;font-weight:500;transition:background .2s,border-color .2s,color .2s,transform .25s var(--spring)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;transform:scale(1.04)}
+.chip[aria-pressed=true]::before{content:"";width:14px;height:14px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23F2A091' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.field{width:100%;min-height:54px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:17px;outline:none;transition:border-color .2s}
+.field:focus{border-color:var(--ink)}
+textarea.field{min-height:96px;resize:none}
+.muted{color:var(--sub)}
+/* 締めの画面 */
+.fin{position:absolute;inset:0;overflow-y:auto;padding:56px 24px 40px;background:var(--bg);animation:finIn .5s var(--ease) both}
+@keyframes finIn{from{opacity:0;transform:translateY(24px)}}
+.fin-k{font:600 12px/1 var(--f-b);letter-spacing:.18em;color:var(--acc-ink);margin:0 0 12px}
+.fin h1{font-size:32px;line-height:1.1;margin-bottom:24px}
+.build{list-style:none;margin:0 0 28px;padding:0}
+.build li{display:flex;gap:12px;align-items:center;padding:10px 0;font-size:15px;opacity:0;animation:up .4s var(--ease) forwards;animation-delay:var(--d)}
+.build li i{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--line);position:relative}
+.build li i::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--ok) no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");transform:scale(0);animation:pop .35s var(--spring) forwards;animation-delay:calc(var(--d) + .5s)}
+.build li b{font-weight:600}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{to{transform:scale(1)}}
+.plan{background:var(--card);border-radius:24px;padding:22px 20px 8px;box-shadow:0 1px 0 var(--line),0 18px 40px #33272B14;opacity:0;animation:up .6s var(--ease) forwards;animation-delay:var(--d)}
+.plan-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.plan-h h2{font-size:20px}.plan-h span{font-size:12px;letter-spacing:.12em;color:var(--sub);white-space:nowrap}
+.plan .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.plan .tags span{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--acc2)}
+.route{list-style:none;margin:0;padding:0}
+.route li{position:relative;display:grid;grid-template-columns:28px 1fr;gap:12px;padding:0 0 16px;opacity:0;animation:up .45s var(--ease) forwards;animation-delay:var(--d)}
+.route li::before{content:"";position:absolute;left:13px;top:28px;bottom:2px;width:2px;background:var(--line)}
+.route li:last-child::before{display:none}
+.route em{font:700 13px/28px var(--f-b);font-style:normal;text-align:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--ink)}
+.route b{display:block;font-weight:600;line-height:1.3;padding-top:4px}.route small{color:var(--sub);font-size:13px}
+.fin-note{margin:22px 0 6px;font-size:15px;opacity:0;animation:up .5s var(--ease) forwards;animation-delay:var(--d)}
+.fin-sign{font:italic 600 15px/1 var(--f-d);color:var(--acc-ink);margin:0 0 28px;opacity:0;animation:up .5s var(--ease) forwards;animation-delay:var(--d)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
